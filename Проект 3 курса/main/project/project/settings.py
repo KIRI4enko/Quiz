@@ -20,6 +20,9 @@ environ.Env.read_env(os.path.join(BASE_DIR, '.env'))
 
 # Секретный ключ – обязательно через переменную окружения
 SECRET_KEY = env('SECRET_KEY')
+secret_key_file = env('SECRET_KEY_FILE', default=None)
+if not SECRET_KEY and secret_key_file:
+    SECRET_KEY = Path(secret_key_file).read_text(encoding='utf-8').strip()
 
 # Режим отладки – отключен
 DEBUG = env('DEBUG')
@@ -117,4 +120,4 @@ STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
 # Медиа-файлы (загружаемые пользователями)
 MEDIA_URL = '/media/'
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+MEDIA_ROOT = env('MEDIA_ROOT', default=os.path.join(BASE_DIR, 'media'))
