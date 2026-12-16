@@ -1,10 +1,16 @@
 #!/bin/sh
 set -eu
 mkdir -p /data/media
-if [ ! -f /data/.initialized ]; then
-  if [ -f /app/db.sqlite3 ]; then cp /app/db.sqlite3 /data/db.sqlite3; fi
+seed_version="${QUIZ_SEED_VERSION:-initial}"
+current_version="$(cat /data/seed_version 2>/dev/null || true)"
+if [ -f /app/db.sqlite3 ] && [ "$current_version" != "$seed_version" ]; then
+  if [ -f /data/db.sqlite3 ]; then
+    cp /data/db.sqlite3 "/data/db.before-seed-$(date +%Y%m%d-%H%M%S).sqlite3"
+  fi
+  cp /app/db.sqlite3 /data/db.sqlite3
   if [ -d /app/media ]; then cp -a /app/media/. /data/media/; fi
-  touch /data/.initialized
+  printf '%s\n' "$seed_version" > /data/seed_version
+  echo "Начальная база $seed_version загружена."
 fi
 if [ ! -f /data/secret_key ]; then
   python -c 'import secrets; print(secrets.token_urlsafe(48))' > /data/secret_key
