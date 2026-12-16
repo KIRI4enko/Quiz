@@ -1,0 +1,209 @@
+{% extends "moderator/base.html" %}
+
+{% block content %}
+<div class="select-question-page">
+    <div class="card">
+        <div class="flex-header">
+            <h1>Выбор вопросов · {{ session.get_category_display }} · {{ session.name|default:"(без названия)" }}</h1>
+            <a href="{% url 'moderator:gamesession_detail' session.pk %}" class="btn-pill btn-ghost">← Вернуться к сессии</a>
+        </div>
+    </div>
+
+    {% if questions %}
+    <form method="post" action="{% url 'moderator:select_question' session.pk %}" id="bulkAddForm">
+            {% csrf_token %}
+            <div class="questions-grid">
+                {% for question in questions %}
+                <div class="question-card">
+                    <div class="question-card-header">
+                        <input type="checkbox" name="question_ids" value="{{ question.id }}" id="q{{ question.id }}" class="question-checkbox">
+                        <label for="q{{ question.id }}" class="question-id">#{{ question.id }}</label>
+                        <span class="question-time">{{ question.time_limit }} сек</span>
+                    </div>
+                    <div class="question-text">{{ question.text }}</div>
+
+                    {% if question.gallery_images.all or question.image %}
+                    <div class="thumb-row">
+                        {% if question.image %}
+                        <a href="{{ question.image.url }}" target="_blank" class="img-hover-wrap">
+                            <img loading="lazy" src="{{ question.image.url }}" alt="" class="mod-thumb">
+                        </a>
+                        {% endif %}
+                        {% for gi in question.gallery_images.all|slice:":3" %}
+                        <a href="{{ gi.image.url }}" target="_blank" class="img-hover-wrap">
+                            <img loading="lazy" src="{{ gi.image.url }}" alt="" class="mod-thumb">
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <div class="choices-preview">
+                        <strong>Варианты ответов:</strong>
+                        <ul>
+                            {% for choice in question.choices.all %}
+                            <li class="{% if choice.is_correct %}correct-choice{% endif %}">
+                                {{ choice.text }}
+                                {% if choice.is_correct %} ✓{% endif %}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Блок управления массовым добавлением -->
+            <div class="bulk-actions">
+                <label class="select-all-label">
+                    <input type="checkbox" id="selectAllCheckbox"> Выбрать все на странице
+                </label>
+                <span id="count" aria-live="polite"></span> <button type="submit" class="btn-pill btn-primary">Добавить выбранные вопросы</button>
+            </div>
+        </form>
+
+        <nav class="pagination" id="pages" aria-label="Страницы вопросов" hidden>
+            <button type="button" class="btn-pill btn-ghost" id="prev">Назад</button>
+            <span class="current-page" id="pageNumber" aria-live="polite"></span>
+            <button type="button" class="btn-pill btn-ghost" id="next">Далее</button>
+        </nav>
+    {% else %}
+        <div class="card empty-state">
+            <p>Нет доступных вопросов для добавления. <a class="btn-pill btn-primary" href="{% url 'moderator:question_create' %}?category={{ session.category }}">Создайте новый вопрос</a></p>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.question-card[hidden],#pages[hidden]{display:none!important}
+.question-card{overflow-wrap:anywhere}
+button:disabled{opacity:.5;cursor:default}
+</style>
+<script>
+(() => {
+    const form = document.getElementById('bulkAddForm');
+    if (!form) return;
+    const cards = Array.from(form.querySelectorAll('.question-card'));
+    const all = document.getElementById('selectAllCheckbox');
+    const prev = document.getElementById('prev');
+    const next = document.getElementById('next');
+    const size = 6;
+    const pages = Math.ceil(cards.length / size);
+    let page = 1;
+    const box = card => card.querySelector('.question-checkbox');
+    function refresh() {
+        const visible = cards.filter(card => !card.hidden);
+        all.checked = visible.every(card => box(card).checked);
+        all.indeterminate = !all.checked && visible.some(card => box(card).checked);
+        cards.forEach(card => card.classList.toggle('selected', box(card).checked));
+        const count = cards.filter(card => box(card).checked).length;
+        document.getElementById('count').textContent = 'Всего выбрано · ' + count;
+        form.querySelector('[type=submit]').disabled = !count;
+    }
+    function show(n) {
+        page = n;
+        // Hidden cards remain enabled so their checked inputs are submitted too.
+        cards.forEach((card,i) => card.hidden = Math.floor(i / size) !== page - 1);
+        document.getElementById('pageNumber').textContent = 'Страница ' + page + ' из ' + pages;
+        prev.disabled = page === 1;
+        next.disabled = page === pages;
+        refresh();
+    }
+    document.getElementById('pages').hidden = pages < 2;
+    prev.onclick = () => { show(page - 1); form.scrollIntoView(); };
+    next.onclick = () => { show(page + 1); form.scrollIntoView(); };
+    cards.forEach(card => {
+        card.onclick = e => {
+            if (!e.target.closest('input,label,a,button')) box(card).click();
+        };
+    });
+    form.onchange = e => {
+        if (e.target === all) cards.filter(card => !card.hidden).forEach(card => box(card).checked = all.checked);
+        refresh();
+    };
+    show(1);
+    window.addEventListener('pageshow', refresh);
+})();
+</script>
+
+<style>
+    .bulk-actions {
+        margin-top: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 20px;
+        border-radius: 12px;
+    }
+    .select-all-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        font-weight: 500;
+    }
+    .question-card-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+    .question-checkbox {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+    }
+
+    .question-card {
+        border-radius: 12px;
+        padding: 16px;
+        /* box-shadow: 0 2px 8px rgba(0,0,0,0.08); */
+        border: 1px solid rgba(105,184,208,.28);
+        cursor: pointer;
+        transition: all 0.2s ease;
+        position: relative;
+    }
+
+    .question-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+
+    .question-card.selected {
+        /* background: linear-gradient(135deg, #e8f4fd 0%, #d4eaf7 100%); */
+        border: 2px solid #76d4df;
+        box-shadow: 0 4px 12px rgba(52,152,219,0.2);
+    }
+
+    .question-checkbox {
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+        position: relative;
+        z-index: 2;
+    }
+
+    .question-id {
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .question-card * {
+        user-select: none;
+    }
+
+    .question-text {
+        user-select: text;
+    }
+
+</style>
+<style>
+/* Карточки вопросов и варианты ответа */
+.questions-grid .question-card{background:#eeedf0;color:#292638;border:1px solid #d4d0da;box-shadow:none}
+.questions-grid .question-card:hover{background:#e9e7ed;box-shadow:0 8px 22px rgba(50,40,65,.12)}
+.questions-grid .question-card.selected{background:#e8e0f2;border:2px solid #7656b4}
+.questions-grid .choices-preview,.questions-grid .choices-preview li,.questions-grid .choices-preview strong{color:#24212a}
+.questions-grid .choices-preview li.correct-choice{color:#285b35}
+.questions-grid .question-id{background:#ded8e8;color:#45345f}
+.questions-grid .question-time{background:#e6d9f0;color:#493461}
+</style>
+{% endblock %}

@@ -4,19 +4,186 @@
     <meta charset="UTF-8">
     <title>Вход для модератора</title>
     <style>
-        body { font-family: Arial; margin: 40px; }
-        .error { color: red; }
+        /* ---- Тёмная тема, полностью совпадающая с moderator_theme.css ---- */
+        :root {
+            --mod-bg0: #0b1526;
+            --mod-bg1: #12233c;
+            --mod-card: rgba(255, 255, 255, 0.06);
+            --mod-border: rgba(148, 163, 184, 0.22);
+            --mod-text: #e8eef9;
+            --mod-muted: #94a3b8;
+            --mod-accent: #52b6d3;
+            --mod-accent2: #67b7d1;
+            --mod-radius: 16px;
+            --mod-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+            --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+            background:
+                radial-gradient(1200px 600px at 10% -10%, rgba(82, 182, 211, 0.18), transparent 55%),
+                radial-gradient(900px 500px at 100% 0%, rgba(82, 182, 211, 0.16), transparent 50%),
+                linear-gradient(165deg, var(--mod-bg0), var(--mod-bg1) 55%, #0a1628);
+            color: var(--mod-text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* Карточка входа */
+        .login-card {
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid var(--mod-border);
+            border-radius: var(--mod-radius);
+            padding: 36px 32px 42px;
+            width: 100%;
+            max-width: 440px;
+            backdrop-filter: blur(12px);
+            box-shadow: var(--mod-shadow);
+            transition: transform 0.2s ease;
+        }
+
+        h1 {
+            margin-top: 0;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(90deg, #f8fafc, #bae6fd);
+            background-clip: text;
+            color: transparent;
+            text-align: center;
+            margin-bottom: 28px;
+            font-size: 1.9rem;
+        }
+
+        /* Ошибка */
+        .error-message {
+            color: #f87171;
+            background: rgba(248, 113, 113, 0.15);
+            border-left: 4px solid #f87171;
+            padding: 10px 14px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .error-message::before {
+            content: "⚠️";
+            font-size: 1.1rem;
+        }
+
+        /* Поля формы */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--mod-muted);
+            margin-bottom: 6px;
+            letter-spacing: 0.3px;
+        }
+        input {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: #f1f5f9;
+            font-size: 0.95rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            font-family: inherit;
+        }
+        input:focus {
+            outline: none;
+            border-color: #52b6d3;
+            box-shadow: 0 0 0 3px rgba(82, 182, 211, 0.25);
+        }
+
+        /* Кнопка (стиль как у btn-pill) */
+        button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 12px 20px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            font-family: inherit;
+            line-height: 1;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.2s var(--ease-out), box-shadow 0.2s ease;
+            margin-top: 12px;
+            background: linear-gradient(135deg, #52b6d3, #287fa9);
+            color: #0f172a;
+            box-shadow: 0 10px 28px rgba(82, 182, 211, 0.35);
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Подвал */
+        .footer-note {
+            margin-top: 24px;
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--mod-muted);
+            border-top: 1px solid rgba(148, 163, 184, 0.25);
+            padding-top: 18px;
+        }
+
+        /* Адаптация */
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 28px 22px 32px;
+            }
+            h1 {
+                font-size: 1.6rem;
+            }
+        }
+
     </style>
+<link rel="stylesheet" href="/static/moderator/moderator_theme.css">
+    <link rel="stylesheet" href="/static/moderator/moderator_light.css">
 </head>
 <body>
-    <h1>Вход в панель модератора</h1>
-    {% if form.errors %}
-        <p class="error">Неверное имя пользователя или пароль.</p>
-    {% endif %}
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Войти</button>
-    </form>
+    <div class="login-card">
+        <h1>Вход в панель модератора</h1>
+
+        {% if form.errors %}
+            <div class="error-message">
+                Неверное имя пользователя или пароль. Попробуйте снова.
+            </div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="{{ form.username.id_for_label }}">Имя пользователя</label>
+                {{ form.username }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.password.id_for_label }}">Пароль</label>
+                {{ form.password }}
+            </div>
+            <button type="submit">Войти</button>
+        </form>
+        <div class="footer-note">Доступ только для администраторов</div>
+    </div>
 </body>
 </html>

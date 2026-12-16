@@ -3,11 +3,13 @@
 {% block content %}
 <h1>{% if object %}Редактировать команду{% else %}Создать команду{% endif %}</h1>
 
-<form method="post">
+<form method="post" enctype="multipart/form-data">
     {% csrf_token %}
     {{ form.as_p }}
-    <button type="submit">Сохранить</button>
-    <a href="{% url 'moderator:team_list' %}">Отмена</a>
+    <div class="action-cell">
+        <button class="btn-pill btn-success" type="submit">Сохранить</button>
+        <a class="btn-pill btn-warning" href="{% url 'moderator:team_list' %}">Отмена</a>
+    </div>
 </form>
 
 <p style="margin-top: 20px; color: #666;">

@@ -3,9 +3,15 @@ from django.utils import timezone
 
 class Team(models.Model):
     """Команда-участник"""
-    name = models.CharField('Название команды', max_length=100, unique=True)
+    name = models.CharField(
+        'Название команды',
+        max_length=100,
+        unique=True,
+        error_messages=
+        {'unique': 'Команда с таким названием уже существует. Пожалуйста, выберите другое название.'}
+    )
     password = models.CharField('Пароль для входа', max_length=50)  # простой код, не для Django auth
-    color = models.CharField('Цвет команды', max_length=7, default='#3498db')  # hex-код
+    logo = models.ImageField('Логотип', upload_to='teams/', blank=True, null=True)
     created_at = models.DateTimeField('Дата регистрации', auto_now_add=True)
 
     class Meta:
@@ -16,11 +22,17 @@ class Team(models.Model):
         return self.name
 
 
+class QuizType(models.TextChoices):
+    ENGINEERING = 'eng', 'Инженерная викторина'
+    TRAFFIC = 'pdd', 'Викторина ПДД'
+
+
 class Question(models.Model):
+    category = models.CharField('Вид викторины', max_length=3, choices=[*QuizType.choices, ("tmp", "Черновики")], default=QuizType.ENGINEERING)
     """Вопрос викторины (без привязки к конкретной игре)"""
     text = models.TextField('Текст вопроса')
+    explanation = models.TextField('Объяснение', blank=True, help_text='Показывается после правильного ответа')
     time_limit = models.PositiveIntegerField('Время на ответ (сек)', default=60)
-    image = models.ImageField('Изображение', upload_to='questions/', blank=True, null=True)
     created_at = models.DateTimeField('Дата создания', auto_now_add=True)
 
     class Meta:
@@ -31,17 +43,35 @@ class Question(models.Model):
         return f'{self.id}: {self.text}'
 
 
+class QuestionImage(models.Model):
+    """Изображения к вопросу (до 4 шт., порядок — по дате добавления)."""
+    question = models.ForeignKey(
+        Question,
+        on_delete=models.CASCADE,
+        related_name='gallery_images',
+        verbose_name='Вопрос',
+    )
+    image = models.ImageField('Файл', upload_to='questions/gallery/')
+
+    class Meta:
+        verbose_name = 'Изображение вопроса'
+        verbose_name_plural = 'Изображения вопроса'
+        ordering = ['id']
+
+    def __str__(self):
+        return f'Фото к вопросу {self.question_id}'
+
+
 class Choice(models.Model):
     """Вариант ответа на вопрос"""
     question = models.ForeignKey(Question, on_delete=models.CASCADE, related_name='choices', verbose_name='Вопрос')
-    text = models.CharField('Текст варианта', max_length=255)
+    text = models.CharField('Текст варианта', max_length=255, blank=True)
     is_correct = models.BooleanField('Правильный?', default=False)
-    order = models.PositiveIntegerField('Порядок отображения', default=0)
 
     class Meta:
         verbose_name = 'Вариант ответа'
         verbose_name_plural = 'Варианты ответов'
-        ordering = ['order']
+        ordering = ['id']
         # гарантируем, что у вопроса не более одного правильного варианта (опционально)
         constraints = [
             models.UniqueConstraint(
@@ -56,6 +86,7 @@ class Choice(models.Model):
 
 
 class GameSession(models.Model):
+    category = models.CharField('Вид викторины', max_length=3, choices=QuizType.choices, default=QuizType.ENGINEERING)
     """Игровая сессия (конкретное соревнование)"""
     STATUS_CHOICES = [
         ('prep', 'Подготовка'),
@@ -85,6 +116,7 @@ class GameQuestion(models.Model):
     question = models.ForeignKey(Question, on_delete=models.CASCADE, related_name='game_questions')
     order = models.PositiveIntegerField('Порядковый номер вопроса')
     start_time = models.DateTimeField('Время показа вопроса', null=True, blank=True)  # заполняется при старте вопроса
+    answer_shown = models.BooleanField(default=False)
 
     class Meta:
         verbose_name = 'Вопрос в игре'

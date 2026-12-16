@@ -34,6 +34,14 @@
             height: 25px;
             border-radius: 5px;
         }
+        .team-logo {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid #d1d5db;
+            background: #fff;
+        }
         .logout {
             padding: 8px 16px;
             background: #e74c3c;
@@ -65,6 +73,47 @@
             border-radius: 10px;
             padding: 20px;
             box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .moderator-controls {
+            margin-top: auto;
+            padding-top: 12px;
+            border-top: 1px solid #e5e7eb;
+            display: grid;
+            gap: 8px;
+        }
+        .moderator-stage {
+            font-size: 13px;
+            color: #475569;
+            margin: 0 0 4px 0;
+        }
+        .moderator-button {
+            width: 100%;
+        }
+        .moderator-button button {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: opacity 0.2s;
+        }
+        .moderator-button button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .btn-start { background: #22c55e; color: #052e16; }
+        .btn-stop { background: #f59e0b; color: #451a03; }
+        .btn-show { background: #60a5fa; color: #0c4a6e; }
+        .btn-end { background: #f87171; color: #450a0a; }
+        .moderator-title {
+            margin: 0;
+            font-size: 14px;
+            color: #334155;
+            font-weight: 700;
         }
         .timer {
             font-size: 48px;
@@ -83,6 +132,44 @@
             font-size: 20px;
             margin-bottom: 30px;
             line-height: 1.5;
+        }
+        #questionImageWrap {
+            display: none;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+            max-width: 100%;
+        }
+        @media (max-width: 520px) {
+            #questionImageWrap {
+                grid-template-columns: 1fr;
+            }
+        }
+        #questionImageWrap.has-images {
+            display: grid;
+        }
+        .quiz-img-link {
+            display: block;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #dee2e6;
+            background: #fff;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+            transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+        }
+        .quiz-img-link:hover {
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 14px 32px rgba(52, 152, 219, 0.28);
+        }
+        .quiz-img-link .question-image {
+            display: block;
+            width: 100%;
+            height: min(42vw, 200px);
+            max-height: 220px;
+            object-fit: contain;
+            border-radius: 0;
+            border: none;
+            background: #f8fafc;
         }
         .choices {
             display: grid;
@@ -123,10 +210,15 @@
             cursor: not-allowed;
         }
         .wait-message {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
             text-align: center;
             font-size: 18px;
             color: #7f8c8d;
             padding: 40px;
+            height: 600px;
         }
         .score-table {
             width: 100%;
@@ -166,30 +258,110 @@
             display: none;
         }
     </style>
-</head>
-<body>
+<style>
+body{--accent:#344db1;--tint:#e9edff;background:#edf2f8;color:#172d48;font-family:"Segoe UI",sans-serif;max-width:1440px;margin:auto;padding:clamp(10px,2vw,28px)}
+body.pdd{--accent:#00695f;--tint:#d9f4ee}
+.banner{background:linear-gradient(110deg,#132840,var(--accent));border-radius:20px 20px 0 0;color:white;padding:18px 24px;display:flex;align-items:center;flex-wrap:wrap;gap:12px;font-size:clamp(18px,2vw,28px);font-weight:700;overflow-wrap:anywhere}
+.banner span{color:#ffdc82}.banner small{margin-left:auto;font-size:16px;font-weight:500}
+.header,.score-panel,.question-panel{box-sizing:border-box;border-radius:20px;box-shadow:0 8px 26px #18335310;min-width:0;padding:clamp(12px,2vw,24px);overflow-wrap:anywhere}
+.header{border-radius:0 0 20px 20px;flex-wrap:wrap}
+.score-panel{flex:1 1 350px;align-self:flex-start}.question-panel{flex:2 1 550px}
+.score-table{border-collapse:separate;border-spacing:0 6px;font-size:clamp(14px,1.2vw,18px);font-variant-numeric:tabular-nums}
+.score-table th,.score-table td{text-align:right;padding:12px 8px;border:0;white-space:nowrap;color:#172d48;background:#f2f5fa}
+.score-table th{background:#193351;color:white;font-size:.88em}
+.score-table :is(th,td):first-child{text-align:left;border-radius:12px 0 0 12px;white-space:normal;width:55%;font-weight:650}
+.score-table :is(th,td):last-child{border-radius:0 12px 12px 0}
+.score-table td:nth-child(2){font-weight:800;color:var(--accent)}
+.score-table .current-team-row td{background:var(--tint)}
+.rank{display:inline-grid;place-items:center;min-width:1.9em;height:1.9em;background:#dce4ef;color:#193351;border-radius:50%;margin-right:6px}
+#waitingScreen tr:first-child .rank{background:#ffd365}
+#waitingScreen tr:nth-child(2) .rank{background:#bccbdd}
+#waitingScreen tr:nth-child(3) .rank{background:#efb791}
+.champion{background:linear-gradient(115deg,#142a44,var(--accent));color:white;border-bottom:4px solid #ffd365;border-radius:16px;padding:24px;font-size:clamp(22px,3vw,36px)}
+body:has(.champion) .score-panel{display:none}
+.message-area{white-space:pre-wrap;line-height:1.5}
+.champion small{display:block;color:#ffe29b;font-size:16px;margin-bottom:8px}
+
+
+body{background:#0b1526;color:#e8eef9;--accent:#52b6d3;--tint:#1c4960}
+body.pdd{--accent:#76d4df;--tint:#1c4960}
+.header,.question-panel,.score-panel{background:#12233c;color:#e8eef9;border:1px solid #2a4c65;box-shadow:0 12px 32px #050d1b44}
+.header{border-top:0}.score-panel h3,.moderator-title{color:#e8eef9}
+.moderator-controls{border-color:#35546b;gap:12px;padding-top:20px;margin-top:12px}
+.moderator-stage{color:#b4c8d8;line-height:1.5}
+.moderator-button button{padding:13px 16px;border-radius:10px;text-align:left;color:#e8eef9;box-shadow:none}
+.moderator-button button:disabled{opacity:.43}
+.btn-start{background:#136f75}.btn-stop{background:#82602b}.btn-show{background:#285c85}.btn-end{background:#70394b}
+.score-table th{background:#20516a}.score-table td{background:#1a314c;color:#e8eef9}.score-table td:nth-child(2){color:#76d4df}.score-table .current-team-row td{background:#20516a}
+.timer,.question-text{color:#e8eef9}.wait-message{color:#c5d8e6}
+.question-picker{border:1px solid #355b73;border-radius:12px;background:#162c45;padding:14px;margin:4px 0 8px}
+.question-picker summary{cursor:pointer;color:#a2e5e9;font-weight:700}
+.question-picker form{margin-top:14px}.picker-list{max-height:235px;overflow:auto;display:grid;gap:8px;margin-bottom:12px}
+.picker-list label{display:flex;gap:10px;align-items:flex-start;padding:8px;border-radius:8px;background:#1a3752;font-size:14px;line-height:1.4}
+.picker-list input{accent-color:#76d4df;flex:none;margin-top:3px}.question-picker button{background:#52b6d3;color:#0b2132;border:0;border-radius:9px;padding:10px 15px;font-weight:700;cursor:pointer}
+.question-picker a{color:#a2e5e9}
+
+/* Тема игрового экрана */
+html{min-height:100%;background:linear-gradient(130deg,#6579e8,#7555a3) fixed}
+body,body.pdd{background:linear-gradient(130deg,#6579e8,#7555a3) fixed;color:#292638;--accent:#7054ac;--tint:#f1e9f8;max-width:1440px}
+.banner{background:linear-gradient(110deg,#513a83,#795ab2);color:white;box-shadow:0 12px 30px #3a25653d}
+.banner span{color:#f2e1ff}.banner small{color:#f5edff}
+.header,.question-panel,.score-panel{background:#fff;color:#292638;border:1px solid #e7e0ef;box-shadow:0 18px 42px #38216530}
+.score-panel h3,.moderator-title,.timer,.question-text{color:#2b2540}
+.wait-message,.moderator-stage{color:#6d6579}.moderator-controls{border-color:#e6dfed;gap:12px}
+.score-table th{background:#eee6f6;color:#43345e}.score-table td{background:#faf8fc;color:#302a3e}.score-table td:nth-child(2){color:#6843a6}.score-table .current-team-row td{background:#eee4f8}
+.rank{background:#e5d9f3;color:#49356e}.score-table tr:first-child .rank{background:#e9d3a0;color:#543c10}
+.choice-btn{background:#faf8fc;color:#342a45;border-color:#dcd0e9}.choice-btn:hover:not(:disabled){background:#eee6f8;border-color:#a68cc6}.choice-btn.selected{background:#7656b4;border-color:#7656b4;color:#fff}
+.message-area{background:#f1eafa;color:#49346c;border-color:#d7c8e9}
+.moderator-button button{color:#fff;padding:13px 16px}.moderator-button button:disabled{opacity:.43}.btn-start{background:#6e50ac}.btn-stop{background:#9a6e37}.btn-show{background:#7656b4}.btn-end{background:#a95060}
+.question-picker{background:#faf8fc;border-color:#dfd2ec;color:#30283e}.question-picker summary,.question-picker a{color:#6843a6}.picker-list label{background:#f1eaf8;color:#352947}.picker-list input{accent-color:#7656b4}.question-picker button{background:#7054ac;color:white}
+.champion{background:linear-gradient(115deg,#513a83,#8262b6);border-bottom-color:#dec9a4}.champion small{color:#f1ddae}
+.logout{background:#7054ac;color:white}.logout:hover{background:#604296}
+#questionImageWrap.has-images{width:100%;margin:0 auto 22px;justify-content:center;align-items:stretch}
+#questionImageWrap[data-count="1"]{grid-template-columns:minmax(0,min(100%,520px));max-width:520px}
+#questionImageWrap[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+#questionImageWrap[data-count="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+#questionImageWrap[data-count="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+#questionImageWrap .quiz-img-link{min-width:0;display:flex;align-items:center;justify-content:center;background:#f1f0f3;border-color:#dedbe3}
+#questionImageWrap .question-image{height:clamp(170px,19vw,290px);max-height:none;background:#f1f0f3;object-fit:contain}
+@media(max-width:600px){#questionImageWrap[data-count="3"]{gap:6px}#questionImageWrap[data-count="3"] .question-image{height:145px}}
+.question-progress{display:inline-flex;align-items:center;margin:0 0 18px;padding:8px 14px;border-radius:999px;background:#efe7f8;color:#5b3d91;font-weight:700;font-size:15px}
+</style></head>
+<body class="{{ session.category }}">
+<div class="banner"><span aria-hidden="true">{% if session.category == 'pdd' %}◈{% else %}⚙{% endif %}</span> {{ session.get_category_display }} <small>{{ session.name|default:"" }}</small></div>
     <div class="header">
         <div class="team-info">
-            Команда: {{ team.name }}
-            <span class="team-color" style="background:{{ team.color }};"></span>
+            {% if is_moderator %}
+                Модератор: {{ moderator_name }}
+            {% else %}
+                Команда: {{ team.name }}
+            {% endif %}
+            {% if team and team.logo %}
+                <img src="{{ team.logo.url }}" alt="Логотип команды" class="team-logo">
+            {% endif %}
         </div>
-        <a href="{% url 'quiz:logout' %}" class="logout">Выйти</a>
+        {% if is_moderator %}
+            <a href="{% url 'moderator:gamesession_detail' session.id %}" class="logout">Выйти</a>
+        {% else %}
+            <a href="{% url 'quiz:logout' %}" class="logout">Выйти</a>
+        {% endif %}
     </div>
-    
+
     <div class="main-panel">
         <div class="question-panel" id="questionPanel">
+            <div class="question-progress" id="questionProgress" aria-live="polite">Вопросов: …</div>
             <div id="waitingScreen" class="wait-message">
                 <h2>Ожидание начала игры...</h2>
                 <p>Модератор скоро запустит первый вопрос.</p>
             </div>
             <div id="questionScreen" class="hidden">
                 <div class="timer" id="timer">00:00</div>
+                <div id="questionImageWrap"></div>
                 <div class="question-text" id="questionText"></div>
                 <div class="choices" id="choicesContainer"></div>
                 <div id="messageDisplay" class="message-area hidden"></div>
             </div>
         </div>
-        
         <div class="score-panel">
             <h3>Текущий счёт</h3>
             <table class="score-table" id="scoreTable">
@@ -204,16 +376,126 @@
                     <!-- заполняется JS -->
                 </tbody>
             </table>
+
+            {% if is_moderator %}
+            <div class="moderator-controls">
+                <p class="moderator-title">Управление</p>
+                <p id="moderatorStageDisplay" class="moderator-stage">Стадия: …</p>
+                {% if session.status == 'prep' or session.status == 'active' %}
+                <details class="question-picker">
+                    <summary>Добавить вопросы в игру</summary>
+                    {% if available_questions %}
+                    <form method="post" action="{% url 'moderator:select_question' session.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="return_to" value="game">
+                        <div class="picker-list">
+                        {% for question in available_questions %}
+                            <label><input type="checkbox" name="question_ids" value="{{ question.pk }}">
+                                <span>№{{ question.pk }} · {{ question.text|truncatechars:110 }}</span></label>
+                        {% endfor %}
+                        </div>
+                        <button type="submit">Добавить выбранные</button>
+                    </form>
+                    {% else %}
+                    <p>Все вопросы этой категории уже добавлены. <a href="{% url 'moderator:question_create' %}?category={{ session.category }}">Создать вопрос</a></p>
+                    {% endif %}
+                </details>
+                {% endif %}
+                <div class="moderator-button">
+                    <button type="button" class="btn-start" id="startGameBtn" data-mod-action="moderator_start_game">▶ Запустить игру</button>
+                </div>
+                <div class="moderator-button">
+                    <button type="button" class="btn-start" id="startQuestionBtn" data-mod-action="moderator_start_question">▶ Запустить следующий вопрос</button>
+                </div>
+                <div class="moderator-button">
+                    <button type="button" class="btn-stop" id="endQuestionBtn" data-mod-action="moderator_end_question">⏹ Остановить приём ответов</button>
+                </div>
+                <div class="moderator-button">
+                    <button type="button" class="btn-show" id="showCorrectBtn" data-mod-action="moderator_show_correct_answer">🔍 Показать правильный ответ</button>
+                </div>
+                <div class="moderator-button">
+                    <button type="button" class="btn-end" id="endGameBtn" data-mod-action="moderator_end_game">⏹ Завершить игру</button>
+                </div>
+            </div>
+            {% endif %}
         </div>
     </div>
 
     <script>
         // Данные из Django
-        const teamId = {{ team.id }};
+        const teamIdRaw = "{{ team.id|default:'' }}";
+        const teamId = teamIdRaw ? Number(teamIdRaw) : null;
         const sessionId = "{{ session.id|default:'' }}";
-        const teamColor = "{{ team.color }}";
 
-        // Глобальный объект для WebSocket (привязываем к window для надёжности)
+        const isModerator = ("{{ is_moderator|yesno:'yes,no' }}" === "yes");
+        const initialSessionStatus = "{{ session.status }}";
+
+        // --- Состояния для модератора ---
+        let hasActiveQuestion = false;
+        let questionEnded = false;       // приём ответов остановлен (досрочно или по таймауту)
+        let correctAnswerShown = false;  // был ли показан правильный ответ для текущего вопроса
+        let gameActive = false;           // статус сессии active
+        let questionsCount = 0;           // количество показанных вопросов (для определения первого)
+        let remainingQuestions = 0;
+        let autoShowAfterTimeout = false; // флаг для автоматического показа ответа после таймаута
+
+        // Функция обновления доступности кнопок
+        function updateModeratorButtons() {
+            if (!isModerator) return;
+            const startQuestionBtn = document.getElementById('startQuestionBtn');
+            const endQuestionBtn = document.getElementById('endQuestionBtn');
+            const showCorrectBtn = document.getElementById('showCorrectBtn');
+            const endGameBtn = document.getElementById('endGameBtn');
+            const startGameBtn = document.getElementById('startGameBtn');
+
+            if (startGameBtn) {
+                startGameBtn.style.display = (initialSessionStatus === 'prep') ? 'block' : 'none';
+            }
+
+            const canStart = gameActive && !hasActiveQuestion && (questionsCount === 0 || (questionEnded && correctAnswerShown));
+            startQuestionBtn.disabled = !canStart;
+            startQuestionBtn.textContent = remainingQuestions === 0 && questionsCount > 0
+                ? '🏆 Показать итоги' : '▶ Запустить следующий вопрос';
+            const canStop = gameActive && hasActiveQuestion && !questionEnded;
+            endQuestionBtn.disabled = !canStop;
+            const canShow = gameActive && questionEnded && !correctAnswerShown;
+            showCorrectBtn.disabled = !canShow;
+            endGameBtn.disabled = !gameActive;
+        }
+
+        function sendModeratorAction(actionName) {
+            if (!window.gameSocket || window.gameSocket.readyState !== WebSocket.OPEN) {
+                showMessage('Нет соединения с сервером', true);
+                return;
+            }
+            window.gameSocket.send(JSON.stringify({ action: actionName }));
+        }
+
+        if (isModerator) {
+            document.querySelectorAll('[data-mod-action]').forEach((btn) => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    sendModeratorAction(btn.getAttribute('data-mod-action'));
+                });
+            });
+        }
+
+        function updateModeratorStage(state) {
+            const el = document.getElementById('moderatorStageDisplay');
+            if (!el) return;
+            let stageLabel = '';
+            if (state.session_status === 'prep') stageLabel = 'Подготовка — ожидание запуска игры';
+            else if (state.session_status === 'finished') stageLabel = 'Игра завершена';
+            else if (state.session_status === 'active') {
+                if (hasActiveQuestion) stageLabel = 'Идёт вопрос (приём ответов)';
+                else if (questionEnded && !correctAnswerShown) stageLabel = 'Вопрос показан, приём остановлен — ожидание показа ответа';
+                else if (questionEnded && correctAnswerShown) stageLabel = 'Правильный ответ показан — можно запустить следующий вопрос';
+                else stageLabel = 'Игра идёт — ожидание вопроса';
+            }
+            el.textContent = 'Стадия: ' + stageLabel;
+        }
+
+        // Глобальный объект для WebSocket
         window.gameSocket = null;
 
         // Переменные состояния игры
@@ -222,16 +504,48 @@
         let startTime = null;
         let timerInterval = null;
         let answerSubmitted = false;
-        let questionEnded = false;
+        let localQuestionEnded = false;
         let correctChoiceId = null;
+        let hasSeenQuestionThisSession = false;
 
-        // Вспомогательные функции
+        function collectImageUrls(qData) {
+            if (qData.image_urls && qData.image_urls.length) return qData.image_urls;
+            if (qData.image_url) return [qData.image_url];
+            return [];
+        }
+
+        function applyQuestionImages(qData) {
+            const wrap = document.getElementById('questionImageWrap');
+            if (!wrap) return;
+            wrap.innerHTML = '';
+            wrap.classList.remove('has-images');
+            wrap.removeAttribute('data-count');
+            const urls = collectImageUrls(qData);
+            if (!urls.length) return;
+            urls.forEach(function (url) {
+                if (!url) return;
+                const a = document.createElement('a');
+                a.href = url;
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                a.className = 'quiz-img-link';
+                const img = document.createElement('img');
+                img.src = url;
+                img.className = 'question-image';
+                img.alt = 'Иллюстрация к вопросу';
+                a.appendChild(img);
+                wrap.appendChild(a);
+            });
+            wrap.dataset.count = String(wrap.children.length);
+            wrap.classList.add('has-images');
+        }
+
         function showMessage(text, isError = false) {
             const msgDiv = document.getElementById('messageDisplay');
             if (msgDiv) {
                 msgDiv.textContent = text;
-                msgDiv.style.background = isError ? '#f8d7da' : '#d1ecf1';
-                msgDiv.style.color = isError ? '#721c24' : '#0c5460';
+                msgDiv.style.background = isError ? '#fae8eb' : '#f1eafa';
+                msgDiv.style.color = isError ? '#853746' : '#49346c';
                 msgDiv.classList.remove('hidden');
             } else {
                 console.log(text);
@@ -249,13 +563,16 @@
             });
         }
 
-        // Функция отправки ответа (использует window.gameSocket)
         function submitAnswer(choiceId) {
+            if (!teamId) {
+                showMessage('Модератор не отправляет ответы.', true);
+                return;
+            }
             if (!window.gameSocket || window.gameSocket.readyState !== WebSocket.OPEN) {
                 showMessage("Нет соединения с сервером", true);
                 return;
             }
-            if (answerSubmitted || questionEnded) {
+            if (answerSubmitted || localQuestionEnded) {
                 showMessage('Вы уже ответили на этот вопрос', false);
                 return;
             }
@@ -275,33 +592,54 @@
             showMessage('Ответ отправлен...', false);
         }
 
-        // Обработчики событий от сервера
         function handleNewQuestion(qData) {
+            hasSeenQuestionThisSession = true;
+            questionsCount = qData.question_number || questionsCount + 1;
+            if (qData.question_number !== undefined) {
+                document.getElementById('questionProgress').textContent =
+                    'Вопрос ' + qData.question_number + ' из ' + qData.total_questions;
+                remainingQuestions = Math.max(0, qData.total_questions - qData.question_number);
+            }
             document.getElementById('waitingScreen').classList.add('hidden');
             document.getElementById('questionScreen').classList.remove('hidden');
-            
+
             currentGameQuestionId = qData.game_question_id;
             document.getElementById('questionText').textContent = qData.question_text;
+            applyQuestionImages(qData);
             timeLimit = qData.time_limit;
             startTime = new Date(qData.start_time);
-            
+
             const choicesDiv = document.getElementById('choicesContainer');
             choicesDiv.innerHTML = '';
-            
+
             qData.choices.forEach(choice => {
                 const btn = document.createElement('button');
                 btn.className = 'choice-btn';
                 btn.dataset.choiceId = choice.id;
                 btn.textContent = choice.text;
-                btn.onclick = () => submitAnswer(choice.id);
+                if (teamId) {
+                    btn.onclick = () => submitAnswer(choice.id);
+                } else {
+                    btn.disabled = true;
+                    btn.title = 'Модератор не отвечает на вопросы';
+                }
                 choicesDiv.appendChild(btn);
             });
-            
+
             answerSubmitted = false;
-            questionEnded = false;
+            localQuestionEnded = false;
             correctChoiceId = null;
             hideMessage();
             startTimer();
+
+            if (isModerator) {
+                hasActiveQuestion = true;
+                questionEnded = false;
+                correctAnswerShown = false;
+                autoShowAfterTimeout = false;
+                updateModeratorButtons();
+                updateModeratorStage({ session_status: 'active' });
+            }
         }
 
         function startTimer() {
@@ -314,12 +652,12 @@
             const now = new Date();
             const elapsed = (now - startTime) / 1000;
             const remaining = Math.max(0, timeLimit - elapsed);
-            
+
             const minutes = Math.floor(remaining / 60);
             const seconds = Math.floor(remaining % 60);
-            document.getElementById('timer').textContent = 
+            document.getElementById('timer').textContent =
                 `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-            
+
             const timerEl = document.getElementById('timer');
             if (remaining <= 10) {
                 timerEl.classList.add('warning');
@@ -329,8 +667,13 @@
             if (remaining <= 0) {
                 timerEl.classList.add('expired');
                 clearInterval(timerInterval);
-                if (!answerSubmitted) {
+                if (!answerSubmitted && !localQuestionEnded) {
                     showMessage('Время вышло!', false);
+                    // Если модератор, отправляем завершение вопроса на сервер
+                    if (isModerator && !questionEnded && !autoShowAfterTimeout) {
+                        autoShowAfterTimeout = true;
+                        sendModeratorAction('moderator_end_question');
+                    }
                 }
             } else {
                 timerEl.classList.remove('expired');
@@ -339,18 +682,24 @@
 
         function handleAnswerResult(data) {
             answerSubmitted = true;
-            if (data.correct) {
-                showMessage('✅ Правильно!', false);
-            } else {
-                showMessage('❌ Неправильно', false);
-            }
+            // уведомление не показываем, чтобы не мешать
         }
 
         function handleQuestionEnded(data) {
-            questionEnded = true;
+            localQuestionEnded = true;
             disableChoiceButtons();
             if (!answerSubmitted) {
                 showMessage('Приём ответов завершён', false);
+            }
+            if (isModerator) {
+                questionEnded = true;
+                hasActiveQuestion = false;
+                updateModeratorButtons();
+                updateModeratorStage({ session_status: 'active' });
+                // Если время истекло и мы автоматически отправили end_question, то теперь покажем ответ
+                if (autoShowAfterTimeout && !correctAnswerShown) {
+                    sendModeratorAction('moderator_show_correct_answer');
+                }
             }
         }
 
@@ -361,28 +710,74 @@
                     btn.classList.add('correct');
                 }
             });
-            showMessage('Правильный ответ: ' + data.correct_text, false);
+            showMessage('Правильный ответ: ' + data.correct_text +
+                (data.explanation ? '\n\nОбъяснение\n' + data.explanation : ''), false);
+            if (isModerator) {
+                correctAnswerShown = true;
+                updateModeratorButtons();
+                updateModeratorStage({ session_status: 'active' });
+            }
         }
 
         function handleGameEnded(data) {
+            hasSeenQuestionThisSession = false;
+            if (timerInterval) clearInterval(timerInterval);
             document.getElementById('waitingScreen').classList.remove('hidden');
             document.getElementById('questionScreen').classList.add('hidden');
-            showMessage('Игра завершена. Спасибо за участие!', false);
-            if (timerInterval) clearInterval(timerInterval);
+
+            let html = `<h2>Игра завершена!</h2>`;
+            const finalScores = data.final_scores || [];
+            let winner = null;
+            if (finalScores.length > 0) winner = finalScores[0];
+            if (winner) {
+                html += `
+                    <h3 class="champion">
+                        <small>🏆 Победитель</small>${safeName(winner.team_name)}
+                    </h3>
+                    <p>Правильных ответов: <b>${winner.correct}</b></p>
+                    <p>Общее время: <b>${winner.total_time.toFixed(1)} сек</b></p>
+                `;
+            }
+            html += `<h3 style="margin-top:30px;">Таблица лидеров</h3>
+                    <table class="score-table">
+                        <thead><tr><th>Команда</th><th>Верно</th><th>Время</th></tr></thead>
+                        <tbody>`;
+            finalScores.forEach((team, index) => {
+                html += `
+                    <tr>
+                        <td><span class="rank">${index+1}</span>${safeName(team.team_name)}</td>
+                        <td>${team.correct}</td>
+                        <td>${team.total_time.toFixed(1)} c</td>
+                    </tr>
+                `;
+            });
+            html += `</tbody></table>`;
+            document.getElementById('waitingScreen').innerHTML = html;
+
+            if (isModerator) {
+                gameActive = false;
+                hasActiveQuestion = false;
+                updateModeratorButtons();
+            }
+        }
+
+        function safeName(name) {
+            const span = document.createElement('span');
+            span.textContent = name;
+            return span.innerHTML;
         }
 
         function updateScores(scores) {
             const tbody = document.getElementById('scoreBody');
             tbody.innerHTML = '';
-            scores.forEach(score => {
+            scores.forEach((score,index) => {
                 const row = document.createElement('tr');
                 if (score.team_id === teamId) {
                     row.classList.add('current-team-row');
                 }
                 row.innerHTML = `
                     <td>
-                        <span class="team-color-dot" style="background:${score.color};"></span>
-                        ${score.team_name}
+                        <span class="rank">${index+1}</span>${safeName(score.team_name)}
                     </td>
                     <td>${score.correct}</td>
                     <td>${score.total_time.toFixed(1)} с</td>
@@ -392,14 +787,65 @@
         }
 
         function updateState(state) {
-            updateScores(state.scores);
+            updateScores(state.scores || []);
+            if (state.total_questions !== undefined) {
+                questionsCount = state.question_number;
+                remainingQuestions = state.remaining_questions;
+                document.getElementById('questionProgress').textContent = state.question_number
+                    ? 'Вопрос ' + state.question_number + ' из ' + state.total_questions
+                    : 'Вопросов: ' + state.total_questions;
+            }
+            if (isModerator) {
+                gameActive = (state.session_status === 'active');
+                if (state.current_question) {
+                    hasActiveQuestion = !state.current_question.answer_shown && !state.current_question.timed_out;
+                    if (state.question_ended !== undefined) questionEnded = state.question_ended;
+                    if (state.correct_answer_shown !== undefined) correctAnswerShown = state.correct_answer_shown;
+                    if (state.current_question.answer_shown) questionEnded = true;
+                } else if (state.session_status === 'active') {
+                    hasActiveQuestion = false;
+                }
+                updateModeratorButtons();
+                updateModeratorStage(state);
+            }
+
+            if (state.session_status === 'finished') {
+                handleGameEnded({ final_scores: state.scores });
+                return;
+            }
             if (state.current_question) {
                 handleNewQuestion(state.current_question);
-            } else if (state.session_status === 'finished') {
-                handleGameEnded({final_scores: state.scores});
-            } else {
+                if (state.current_question.answer_shown) {
+                    showCorrectAnswer(state.current_question);
+                    document.querySelectorAll('.choice-btn').forEach(btn => btn.disabled = true);
+                    if (isModerator) {
+                        hasActiveQuestion = false;
+                        questionEnded = true;
+                        updateModeratorButtons();
+                    }
+                }
+                if (state.current_question.timed_out && timerInterval) {
+                    clearInterval(timerInterval);
+                    document.getElementById('timer').classList.add('expired');
+                }
+                return;
+            }
+            if (state.session_status === 'prep') {
                 document.getElementById('waitingScreen').classList.remove('hidden');
                 document.getElementById('questionScreen').classList.add('hidden');
+                return;
+            }
+            if (state.session_status === 'active') {
+                document.getElementById('waitingScreen').classList.add('hidden');
+                if (hasSeenQuestionThisSession) {
+                    document.getElementById('questionScreen').classList.remove('hidden');
+                    if (timerInterval) clearInterval(timerInterval);
+                    const tEl = document.getElementById('timer');
+                    if (tEl) tEl.classList.add('expired');
+                } else {
+                    document.getElementById('waitingScreen').classList.remove('hidden');
+                    document.getElementById('questionScreen').classList.add('hidden');
+                }
             }
         }
 
@@ -439,8 +885,15 @@
                     case 'game_ended':
                         handleGameEnded(data);
                         break;
+                    case 'moderator_error':
+                        showMessage(data.message || 'Действие недоступно', true);
+                        break;
                     case 'error':
-                        alert('Ошибка: ' + data.message);
+                        if (teamId || isModerator) {
+                            showMessage(data.message || 'Ошибка', true);
+                        } else {
+                            alert('Ошибка: ' + data.message);
+                        }
                         break;
                     default:
                         console.log('Неизвестный тип сообщения:', data.type);
@@ -459,6 +912,16 @@
         } else {
             console.error("Session ID не определён");
             showMessage("Нет активной игровой сессии", true);
+        }
+
+        // Инициализация статуса для модератора
+        if (isModerator) {
+            gameActive = (initialSessionStatus === 'active');
+            hasActiveQuestion = false;
+            questionEnded = false;
+            correctAnswerShown = false;
+            questionsCount = 0;
+            updateModeratorButtons();
         }
     </script>
 </body>

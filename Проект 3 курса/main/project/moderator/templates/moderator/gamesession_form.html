@@ -5,8 +5,11 @@
 
 <form method="post">
     {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Сохранить</button>
-    <a href="{% url 'moderator:gamesession_list' %}">Отмена</a>
+    {{ form.as_div }}
+
+    <div class="action-cell">
+        <button class="btn-pill btn-success" type="submit">Сохранить</button>
+        <a class="btn-pill btn-warning" href="{% url 'moderator:team_list' %}">Отмена</a>
+    </div>
 </form>
 {% endblock %}

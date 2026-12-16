@@ -1,0 +1,24 @@
+/* Светлая тема на основе градиента страницы входа */
+:root{color-scheme:light;--mod-bg0:#6479e8;--mod-bg1:#7855a4;--mod-card:#fff;--mod-border:#e4dfee;--mod-text:#292638;--mod-muted:#696579;--mod-accent:#7656b4;--mod-accent2:#9571ca;--mod-shadow:0 18px 45px rgba(48,28,95,.17)}
+html{min-height:100%;background:linear-gradient(128deg,#6579e8 0%,#7555a3 100%) fixed}
+body{background:transparent;color:var(--mod-text)}
+.page{max-width:1180px;padding:30px 20px 60px;gap:20px}
+.header,.nav,.content,.card,.messages-wrap{background:#fff;color:var(--mod-text);border:1px solid var(--mod-border);box-shadow:var(--mod-shadow);backdrop-filter:none}
+.header{background:#fff}.header .user-info{color:#2c2940}
+.nav{gap:8px}.nav a{color:#4b3a73;background:#f4f0fa;border:1px solid #e5dbf0}.nav a:hover{background:#e9ddf4;border-color:#b69bd7}
+.content{padding:clamp(20px,3vw,38px)}.content h1,.content>h1:first-child{background:none;color:#2b2540}
+.hint,.section-label,.section-title,.messages-title{color:#625973}
+a{color:#6843a6}.data-table{border-color:#e8e1ee}.data-table th{background:#f0eaf7;color:#3e3456}.data-table td{border-bottom:1px solid #eee9f3}.data-table tr:hover{background:#f8f4fc}
+.btn-pill.btn-primary,button:not(.btn-pill),.header form button{background:#7054ac;color:white;box-shadow:none}
+.btn-pill.btn-success{background:#557960;color:white;box-shadow:none}.btn-pill.btn-warning{background:#f0e7d7;color:#67451e;box-shadow:none}.btn-pill.btn-danger{background:#a95060;color:white;box-shadow:none}
+.btn-pill.btn-ghost{background:white;color:#574374;border-color:#c8b8dc}.btn-pill:hover,button:not(.btn-pill):hover{filter:brightness(1.05);box-shadow:0 8px 18px rgba(65,40,105,.15)}
+input:not([type=file]):not([type=checkbox]):not([type=radio]),textarea,select{background:#fff;color:#292638;border:1px solid #cfc5da}
+input:focus,textarea:focus,select:focus{border-color:#7656b4;box-shadow:0 0 0 3px #7656b42b}input[type=checkbox],input[type=radio]{accent-color:#7656b4}
+input[type=file]{background:#faf8fc;color:#433a51;border-color:#bca9d4}input[type=file]::file-selector-button{background:#e8ddf5;color:#433267}
+.form-actions,.gallery-slot,.question-card,.inner-card{background:#fcfbfe;color:#292638;border-color:#e4dfee}.question-card.selected{background:#f2eafa;border-color:#7656b4}.question-card:hover{box-shadow:0 8px 20px #4e397324}
+.card-cyan,.card-lime,.card-green{border-left-color:#9071bd}.question-item{border-bottom-color:#ebe4f2}.timer{background:#eee7f7;color:#4d3972}.current-page{background:#eee6f7;color:#493369}
+#id_category label{background:white;color:#3c344d;border-color:#cec2dd}#id_category label:has(:checked){background:#efe7f8;color:#49356f;border-color:#7656b4}#id_category input{accent-color:#7656b4}
+.messages-wrap{border-color:#e4dfee}.messages .success{background:#e8f3e8;color:#2b613b;border-color:#bfdbc2}.messages .error{background:#fae8eb;color:#853746;border-color:#efbec7}.messages .warning{background:#fff1df;color:#7b531e;border-color:#efd4ae}.messages .info{background:#f1eafa;color:#604187;border-color:#d7c8eb}
+@media(max-width:680px){.page{padding:14px 10px 32px}.header{flex-wrap:wrap}.data-table{display:block;overflow-x:auto}}
+
+body{background:linear-gradient(128deg,#6579e8 0%,#7555a3 100%) fixed}
